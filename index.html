@@ -273,38 +273,27 @@ footer a.wa-link:hover{text-decoration:underline}
 .card.reveal,.feat.reveal,.why-card.reveal{transition-delay:0s,0s,0s,var(--d,0s)}
 .feat.reveal,.why-card.reveal{transition-delay:0s,0s,var(--d,0s)}
 /* ---------- Fondo animado en todo momento ---------- */
-/* Las secciones tenían fondo opaco y tapaban la animación: se dejan transparentes para que se vea siempre */
-.hero,.numbers,.ar,.spotify,.pide{background:transparent}
-body::before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;
   background:
-    radial-gradient(700px 480px at 12% 18%,rgba(10,108,255,.38),transparent 62%),
-    radial-gradient(620px 480px at 88% 32%,rgba(94,177,255,.30),transparent 62%),
-    radial-gradient(800px 560px at 50% 92%,rgba(10,108,255,.26),transparent 62%);
-  animation:bg-drift 12s ease-in-out infinite alternate}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.6;
-  background-image:radial-gradient(rgba(255,255,255,.38) 1.5px,transparent 2px);
-  background-size:48px 48px;
-  animation:bg-stars 8s linear infinite}
+    radial-gradient(600px 420px at 15% 20%,rgba(10,108,255,.22),transparent 65%),
+    radial-gradient(520px 420px at 85% 35%,rgba(94,177,255,.16),transparent 65%),
+    radial-gradient(700px 500px at 50% 95%,rgba(10,108,255,.14),transparent 65%);
+  animation:bg-drift 18s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.5px);
+  background-size:56px 56px;
+  animation:bg-stars 40s linear infinite}
 @keyframes bg-drift{
-  0%{transform:translate3d(-10%,-5%,0) scale(1)}
-  50%{transform:translate3d(10%,6%,0) scale(1.15)}
-  100%{transform:translate3d(-8%,8%,0) scale(1.08)}
+  0%{transform:translate3d(-2%,-1%,0) scale(1)}
+  50%{transform:translate3d(2%,2%,0) scale(1.06)}
+  100%{transform:translate3d(-1%,3%,0) scale(1.02)}
 }
 @keyframes bg-stars{
   from{background-position:0 0}
-  to{background-position:0 -500px}
+  to{background-position:0 -560px}
 }
-/* Orbes de luz que cruzan la pantalla: movimiento claro, no solo un brillo suave */
-.bg-orbs{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.bg-orbs i{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55}
-.bg-orbs i:nth-child(1){width:340px;height:340px;left:-80px;top:12%;background:#0a6cff;animation:orb1 14s ease-in-out infinite alternate}
-.bg-orbs i:nth-child(2){width:280px;height:280px;right:-60px;top:45%;background:#5eb1ff;animation:orb2 18s ease-in-out infinite alternate}
-.bg-orbs i:nth-child(3){width:240px;height:240px;left:30%;bottom:-80px;background:#00c2ff;animation:orb3 22s ease-in-out infinite alternate}
-@keyframes orb1{from{transform:translate(0,0)}to{transform:translate(38vw,26vh)}}
-@keyframes orb2{from{transform:translate(0,0)}to{transform:translate(-34vw,-22vh)}}
-@keyframes orb3{from{transform:translate(0,0)}to{transform:translate(28vw,-30vh)}}
 @media(prefers-reduced-motion:reduce){
-  body::before,body::after,.bg-orbs i{animation:none}
+  body::before,body::after{animation:none}
   html{scroll-behavior:auto}
   .reveal{opacity:1;transform:none;transition:none}
   .rotator .word{transition:none}
@@ -319,7 +308,6 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
-<div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <header class="topbar">
   <a class="brand" href="#inicio" aria-label="RUICK, ir al inicio">RUICK<span>.</span></a>
