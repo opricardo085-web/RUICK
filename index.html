@@ -284,18 +284,27 @@ body::before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.6;
   background-image:radial-gradient(rgba(255,255,255,.38) 1.5px,transparent 2px);
   background-size:48px 48px;
-  animation:bg-stars 20s linear infinite}
+  animation:bg-stars 8s linear infinite}
 @keyframes bg-drift{
-  0%{transform:translate3d(-6%,-3%,0) scale(1)}
-  50%{transform:translate3d(6%,4%,0) scale(1.12)}
-  100%{transform:translate3d(-4%,6%,0) scale(1.06)}
+  0%{transform:translate3d(-10%,-5%,0) scale(1)}
+  50%{transform:translate3d(10%,6%,0) scale(1.15)}
+  100%{transform:translate3d(-8%,8%,0) scale(1.08)}
 }
 @keyframes bg-stars{
   from{background-position:0 0}
-  to{background-position:0 -480px}
+  to{background-position:0 -500px}
 }
+/* Orbes de luz que cruzan la pantalla: movimiento claro, no solo un brillo suave */
+.bg-orbs{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bg-orbs i{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55}
+.bg-orbs i:nth-child(1){width:340px;height:340px;left:-80px;top:12%;background:#0a6cff;animation:orb1 14s ease-in-out infinite alternate}
+.bg-orbs i:nth-child(2){width:280px;height:280px;right:-60px;top:45%;background:#5eb1ff;animation:orb2 18s ease-in-out infinite alternate}
+.bg-orbs i:nth-child(3){width:240px;height:240px;left:30%;bottom:-80px;background:#00c2ff;animation:orb3 22s ease-in-out infinite alternate}
+@keyframes orb1{from{transform:translate(0,0)}to{transform:translate(38vw,26vh)}}
+@keyframes orb2{from{transform:translate(0,0)}to{transform:translate(-34vw,-22vh)}}
+@keyframes orb3{from{transform:translate(0,0)}to{transform:translate(28vw,-30vh)}}
 @media(prefers-reduced-motion:reduce){
-  body::before,body::after{animation:none}
+  body::before,body::after,.bg-orbs i{animation:none}
   html{scroll-behavior:auto}
   .reveal{opacity:1;transform:none;transition:none}
   .rotator .word{transition:none}
@@ -310,6 +319,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
+<div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <header class="topbar">
   <a class="brand" href="#inicio" aria-label="RUICK, ir al inicio">RUICK<span>.</span></a>
