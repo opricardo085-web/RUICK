@@ -272,7 +272,28 @@ footer a.wa-link:hover{text-decoration:underline}
 .reveal-slide{opacity:1}
 .card.reveal,.feat.reveal,.why-card.reveal{transition-delay:0s,0s,0s,var(--d,0s)}
 .feat.reveal,.why-card.reveal{transition-delay:0s,0s,var(--d,0s)}
+/* ---------- Fondo animado en todo momento ---------- */
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(600px 420px at 15% 20%,rgba(10,108,255,.22),transparent 65%),
+    radial-gradient(520px 420px at 85% 35%,rgba(94,177,255,.16),transparent 65%),
+    radial-gradient(700px 500px at 50% 95%,rgba(10,108,255,.14),transparent 65%);
+  animation:bg-drift 18s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.5px);
+  background-size:56px 56px;
+  animation:bg-stars 40s linear infinite}
+@keyframes bg-drift{
+  0%{transform:translate3d(-2%,-1%,0) scale(1)}
+  50%{transform:translate3d(2%,2%,0) scale(1.06)}
+  100%{transform:translate3d(-1%,3%,0) scale(1.02)}
+}
+@keyframes bg-stars{
+  from{background-position:0 0}
+  to{background-position:0 -560px}
+}
 @media(prefers-reduced-motion:reduce){
+  body::before,body::after{animation:none}
   html{scroll-behavior:auto}
   .reveal{opacity:1;transform:none;transition:none}
   .rotator .word{transition:none}
