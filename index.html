@@ -317,6 +317,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .print-area{position:absolute;left:31%;top:30%;width:38%;aspect-ratio:.85;display:grid;place-items:center;border:2px dashed rgba(255,255,255,.45);border-radius:14px;color:rgba(255,255,255,.85);font-weight:700;font-size:14px;padding:8px;cursor:grab;touch-action:none;overflow:hidden;background:rgba(255,255,255,.06)}
 .print-area.has-img{border-color:transparent;background:transparent}
 .print-area img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.print-area img[hidden],.print-area span[hidden]{display:none}
+.print-area span{text-shadow:0 1px 6px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.9)}
+/* Vista espalda: contrarrestar el giro para que el diseño se lea bien, no espejado */
+.shirt-wrap.back .print-area{transform:rotateY(180deg)}
 .stage p.hint{color:var(--muted);margin:14px 0 0;font-size:15px}
 .controls{background:rgba(16,16,16,.82);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(20px,3vw,30px)}
 .controls h3{margin:0 0 12px;font-size:20px}
@@ -328,6 +332,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .color-row input[type="color"]{width:54px;height:44px;border:0;border-radius:12px;background:transparent;cursor:pointer;padding:0}
 .upload-label{display:inline-flex;align-items:center;gap:10px;background:var(--accent-deep);color:#fff;font-weight:800;border-radius:999px;padding:13px 22px;cursor:pointer;min-height:52px}
 .upload-label:hover{background:var(--accent)}
+.sr-only-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.sr-only-input:focus-visible + *{outline:3px solid var(--accent2);outline-offset:3px}
 .controls input[type="range"]{width:100%;accent-color:var(--accent);height:36px}
 .controls .row{display:flex;gap:10px;flex-wrap:wrap}
 .controls .row button{flex:1}
@@ -626,7 +632,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
           <div class="group">
             <h3>2. Sube tu diseño o imagen</h3>
             <label class="upload-label" for="designUpload">Subir mi diseño</label>
-            <input type="file" id="designUpload" accept="image/*" hidden>
+            <input type="file" id="designUpload" accept="image/*" class="sr-only-input" aria-label="Subir mi diseño o imagen">
             <p style="color:var(--muted);margin:10px 0 0">Tu imagen solo se usa en esta vista previa, en tu teléfono o computadora. No se sube a ningún servidor.</p>
           </div>
           <div class="group">
@@ -1064,6 +1070,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     frontBtn.setAttribute('aria-pressed', back ? 'false' : 'true');
     backBtn.setAttribute('aria-pressed', back ? 'true' : 'false');
     wrapEl.style.transform = 'rotateY(' + (back ? 180 : 0) + 'deg)';
+    wrapEl.classList.toggle('back', back);
     placeholder.innerHTML = back ? 'Tu diseño<br>en la espalda' : 'Tu diseño<br>aquí';
   }
   frontBtn.addEventListener('click', function(){ setView(false); });
