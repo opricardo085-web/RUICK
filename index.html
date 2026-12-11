@@ -306,6 +306,35 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   .card:hover,.feat:hover,.why-card:hover,.btn:hover,.float-btn:hover{transform:none}
   .card:hover .ph img{transform:none}
 }
+
+/* ---------- Modelador 3D de playera ---------- */
+.modelador{background:transparent}
+.modelador-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(20px,4vw,44px);align-items:start}
+@media(max-width:820px){.modelador-grid{grid-template-columns:1fr}}
+.stage{perspective:1000px;background:radial-gradient(520px 360px at 50% 28%,rgba(10,108,255,.22),transparent 65%),rgba(16,16,16,.72);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,3vw,30px);text-align:center}
+.shirt-wrap{position:relative;width:min(420px,88vw);margin:0 auto;transform-style:preserve-3d;transition:transform .25s ease;will-change:transform}
+.shirt-wrap svg{width:100%;height:auto;display:block;filter:drop-shadow(0 28px 34px rgba(0,0,0,.55))}
+.print-area{position:absolute;left:31%;top:30%;width:38%;aspect-ratio:.85;display:grid;place-items:center;border:2px dashed rgba(255,255,255,.45);border-radius:14px;color:rgba(255,255,255,.85);font-weight:700;font-size:14px;padding:8px;cursor:grab;touch-action:none;overflow:hidden;background:rgba(255,255,255,.06)}
+.print-area.has-img{border-color:transparent;background:transparent}
+.print-area img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.stage p.hint{color:var(--muted);margin:14px 0 0;font-size:15px}
+.controls{background:rgba(16,16,16,.82);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(20px,3vw,30px)}
+.controls h3{margin:0 0 12px;font-size:20px}
+.controls .group{margin-bottom:22px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+.swatch[aria-pressed="true"]{border-color:#fff;outline:3px solid var(--accent);outline-offset:2px}
+.color-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.color-row input[type="color"]{width:54px;height:44px;border:0;border-radius:12px;background:transparent;cursor:pointer;padding:0}
+.upload-label{display:inline-flex;align-items:center;gap:10px;background:var(--accent-deep);color:#fff;font-weight:800;border-radius:999px;padding:13px 22px;cursor:pointer;min-height:52px}
+.upload-label:hover{background:var(--accent)}
+.controls input[type="range"]{width:100%;accent-color:var(--accent);height:36px}
+.controls .row{display:flex;gap:10px;flex-wrap:wrap}
+.controls .row button{flex:1}
+.view-toggle{display:flex;gap:10px}
+.view-toggle button{flex:1;padding:12px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:800;cursor:pointer;min-height:50px}
+.view-toggle button[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
+@media(prefers-reduced-motion:reduce){.shirt-wrap{transition:none}}
 </style>
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -542,6 +571,85 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   </section>
 
   <!-- Pide la tuya -->
+
+  <!-- Modelador 3D -->
+  <section class="modelador" id="modela-tu-playera" aria-labelledby="modelador-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow">Pruébala antes de pedirla</p>
+        <h2 id="modelador-title">Modela tu playera<br><span class="accent">en 3D</span></h2>
+        <p>Elige el color, sube tu diseño o tu foto y muévela sobre la playera para ver cómo se vería tu playera personalizada. Es una vista previa aproximada; el diseño final lo confirmamos contigo por WhatsApp.</p>
+      </div>
+      <div class="modelador-grid">
+        <div class="stage reveal reveal-slide" id="shirtStage">
+          <div class="shirt-wrap" id="shirtWrap">
+            <svg viewBox="0 0 400 400" role="img" aria-label="Playera en 3D para probar tu diseño">
+              <defs>
+                <linearGradient id="shirtShade" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#000" stop-opacity=".38"/>
+                  <stop offset=".22" stop-color="#fff" stop-opacity=".14"/>
+                  <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+                  <stop offset=".78" stop-color="#000" stop-opacity=".18"/>
+                  <stop offset="1" stop-color="#000" stop-opacity=".42"/>
+                </linearGradient>
+                <linearGradient id="shirtLight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff" stop-opacity=".16"/>
+                  <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#000" stop-opacity=".28"/>
+                </linearGradient>
+              </defs>
+              <path id="shirtBody" d="M132 58 L72 78 L28 152 L92 178 L92 342 Q200 358 308 342 L308 178 L372 152 L328 78 L268 58 Q200 98 132 58 Z" fill="#111111" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
+              <path d="M132 58 L72 78 L28 152 L92 178 L92 342 Q200 358 308 342 L308 178 L372 152 L328 78 L268 58 Q200 98 132 58 Z" fill="url(#shirtShade)"/>
+              <path d="M132 58 L72 78 L28 152 L92 178 L92 342 Q200 358 308 342 L308 178 L372 152 L328 78 L268 58 Q200 98 132 58 Z" fill="url(#shirtLight)"/>
+              <path d="M132 58 Q200 98 268 58 Q200 82 132 58 Z" fill="rgba(0,0,0,.35)"/>
+              <path d="M92 178 L92 342 M308 178 L308 342" stroke="rgba(0,0,0,.28)" stroke-width="3" fill="none"/>
+              <path d="M92 178 L40 158 M308 178 L360 158" stroke="rgba(0,0,0,.28)" stroke-width="3" fill="none"/>
+              <path d="M120 210 Q140 280 128 338 M280 210 Q262 280 274 338" stroke="rgba(0,0,0,.16)" stroke-width="10" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="print-area" id="printArea" aria-label="Área de estampado. Arrastra tu diseño para moverlo.">
+              <span id="printPlaceholder">Tu diseño<br>aquí</span>
+              <img id="printImg" alt="Tu diseño sobre la playera" hidden>
+            </div>
+          </div>
+          <p class="hint">Mueve el mouse o tu dedo sobre la playera para girarla en 3D. Arrastra tu diseño para acomodarlo.</p>
+        </div>
+        <div class="controls reveal reveal-slide">
+          <div class="group">
+            <h3>1. Color de la playera</h3>
+            <div class="swatches" id="swatches" role="group" aria-label="Colores de playera"></div>
+            <div class="color-row">
+              <label for="customColor"><strong>Otro color:</strong></label>
+              <input type="color" id="customColor" value="#111111" aria-label="Elegir un color personalizado">
+              <span id="colorName">Negro</span>
+            </div>
+          </div>
+          <div class="group">
+            <h3>2. Sube tu diseño o imagen</h3>
+            <label class="upload-label" for="designUpload">Subir mi diseño</label>
+            <input type="file" id="designUpload" accept="image/*" hidden>
+            <p style="color:var(--muted);margin:10px 0 0">Tu imagen solo se usa en esta vista previa, en tu teléfono o computadora. No se sube a ningún servidor.</p>
+          </div>
+          <div class="group">
+            <h3>3. Tamaño del diseño</h3>
+            <input type="range" id="designSize" min="40" max="150" value="100" aria-label="Tamaño del diseño">
+            <div class="row">
+              <button class="btn btn-ghost" type="button" id="centerDesign">Centrar diseño</button>
+              <button class="btn btn-ghost" type="button" id="removeDesign">Quitar imagen</button>
+            </div>
+          </div>
+          <div class="group">
+            <h3>4. Vista</h3>
+            <div class="view-toggle" role="group" aria-label="Vista de la playera">
+              <button type="button" id="viewFront" aria-pressed="true">Frente</button>
+              <button type="button" id="viewBack" aria-pressed="false">Espalda</button>
+            </div>
+          </div>
+          <a class="btn btn-wa" id="modelWa" href="https://wa.me/527201885871?text=Hola%20RUICK%2C%20ya%20prob%C3%A9%20mi%20dise%C3%B1o%20en%20el%20modelador%203D%20y%20quiero%20cotizar%20mi%20playera%20personalizada." target="_blank" rel="noopener" style="width:100%;justify-content:center">Quiero esta playera, cotizar por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="pide" id="pide-la-tuya" aria-labelledby="pide-title">
     <div class="sec-head reveal reveal-slide">
       <div>
@@ -844,6 +952,123 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
       document.body.removeChild(ta);
     }
   });
+})();
+</script>
+
+<script>
+(function(){
+  var colors = [
+    ['Negro','#111111'],['Blanco','#f5f5f5'],['Azul','#0a6cff'],['Azul claro','#8ec9ff'],
+    ['Rojo','#c62828'],['Verde','#1b7a43'],['Gris','#8a8a8a'],['Rosa','#f2a7c3'],
+    ['Amarillo','#f4c542'],['Morado','#6a3df0']
+  ];
+  var shirtBody = document.getElementById('shirtBody');
+  var swatches = document.getElementById('swatches');
+  var colorName = document.getElementById('colorName');
+  var customColor = document.getElementById('customColor');
+  var modelWa = document.getElementById('modelWa');
+  var currentColor = 'Negro';
+  function updateWa(){
+    var msg = 'Hola RUICK, ya probé mi diseño en el modelador 3D. Quiero cotizar mi playera personalizada en color ' + currentColor + '.';
+    modelWa.href = 'https://wa.me/527201885871?text=' + encodeURIComponent(msg);
+  }
+  function setColor(name, hex, btn){
+    currentColor = name;
+    shirtBody.setAttribute('fill', hex);
+    colorName.textContent = name;
+    customColor.value = hex;
+    var all = swatches.querySelectorAll('.swatch');
+    for(var i=0;i<all.length;i++) all[i].setAttribute('aria-pressed','false');
+    if(btn) btn.setAttribute('aria-pressed','true');
+    updateWa();
+  }
+  colors.forEach(function(c, idx){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'swatch'; b.style.background = c[1];
+    b.title = c[0]; b.setAttribute('aria-label', 'Playera color ' + c[0]);
+    b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+    b.addEventListener('click', function(){ setColor(c[0], c[1], b); });
+    swatches.appendChild(b);
+  });
+  customColor.addEventListener('input', function(){ setColor('personalizado', customColor.value, null); });
+
+  var upload = document.getElementById('designUpload');
+  var printArea = document.getElementById('printArea');
+  var printImg = document.getElementById('printImg');
+  var placeholder = document.getElementById('printPlaceholder');
+  var sizeRange = document.getElementById('designSize');
+  upload.addEventListener('change', function(){
+    var file = upload.files && upload.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      printImg.src = reader.result;
+      printImg.hidden = false;
+      placeholder.hidden = true;
+      printArea.classList.add('has-img');
+    };
+    reader.readAsDataURL(file);
+  });
+  function applySize(){
+    var s = Number(sizeRange.value) / 100;
+    printImg.style.transform = 'scale(' + s + ')';
+  }
+  sizeRange.addEventListener('input', applySize);
+  document.getElementById('centerDesign').addEventListener('click', function(){
+    printArea.style.left = '31%'; printArea.style.top = '30%';
+    sizeRange.value = 100; applySize();
+  });
+  document.getElementById('removeDesign').addEventListener('click', function(){
+    printImg.hidden = true; printImg.removeAttribute('src');
+    placeholder.hidden = false; printArea.classList.remove('has-img');
+    upload.value = '';
+  });
+
+  var dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
+  printArea.addEventListener('pointerdown', function(e){
+    dragging = true; startX = e.clientX; startY = e.clientY;
+    startLeft = printArea.offsetLeft; startTop = printArea.offsetTop;
+    printArea.setPointerCapture(e.pointerId);
+  });
+  printArea.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    var wrap = document.getElementById('shirtWrap');
+    var x = startLeft + (e.clientX - startX);
+    var y = startTop + (e.clientY - startY);
+    x = Math.max(wrap.clientWidth * 0.12, Math.min(wrap.clientWidth * 0.52, x));
+    y = Math.max(wrap.clientHeight * 0.18, Math.min(wrap.clientHeight * 0.58, y));
+    printArea.style.left = (x / wrap.clientWidth * 100) + '%';
+    printArea.style.top = (y / wrap.clientHeight * 100) + '%';
+  });
+  printArea.addEventListener('pointerup', function(){ dragging = false; });
+  printArea.addEventListener('pointercancel', function(){ dragging = false; });
+
+  var stage = document.getElementById('shirtStage');
+  var wrapEl = document.getElementById('shirtWrap');
+  var flipped = false;
+  function tilt(e){
+    var r = stage.getBoundingClientRect();
+    var px = (e.clientX - r.left) / r.width - 0.5;
+    var py = (e.clientY - r.top) / r.height - 0.5;
+    var base = flipped ? 180 : 0;
+    wrapEl.style.transform = 'rotateY(' + (base + px * 24) + 'deg) rotateX(' + (-py * 14) + 'deg)';
+  }
+  stage.addEventListener('pointermove', tilt);
+  stage.addEventListener('pointerleave', function(){
+    wrapEl.style.transform = 'rotateY(' + (flipped ? 180 : 0) + 'deg)';
+  });
+  var frontBtn = document.getElementById('viewFront');
+  var backBtn = document.getElementById('viewBack');
+  function setView(back){
+    flipped = back;
+    frontBtn.setAttribute('aria-pressed', back ? 'false' : 'true');
+    backBtn.setAttribute('aria-pressed', back ? 'true' : 'false');
+    wrapEl.style.transform = 'rotateY(' + (back ? 180 : 0) + 'deg)';
+    placeholder.innerHTML = back ? 'Tu diseño<br>en la espalda' : 'Tu diseño<br>aquí';
+  }
+  frontBtn.addEventListener('click', function(){ setView(false); });
+  backBtn.addEventListener('click', function(){ setView(true); });
+  updateWa();
 })();
 </script>
 <script>
