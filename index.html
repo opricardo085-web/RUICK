@@ -374,7 +374,25 @@ section .sec-head.reveal.in{transform:none}
   .card .ph img,.card:hover .ph img{transform:none}
 }
 </style>
-<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+<noscript><style>.reveal{opacity:1;transform:none}
+/* ---------- Mini juego RUICK ---------- */
+.juego{background:var(--black);border-block:1px solid var(--line);overflow:hidden}
+.rg-shell{max-width:980px;margin:0 auto}
+.rg-stage{position:relative;border:1px solid rgba(94,177,255,.45);border-radius:var(--radius);overflow:hidden;background:#05070d;box-shadow:0 24px 60px rgba(10,108,255,.18)}
+.rg-stage canvas{display:block;width:100%;height:auto;aspect-ratio:5/2;touch-action:manipulation;cursor:pointer;outline:none}
+.rg-stage canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--accent2)}
+.rg-hud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;font-family:"Anton",sans-serif;letter-spacing:.06em;text-transform:uppercase;font-size:clamp(15px,3.4vw,22px);text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.rg-hud .rg-best{color:var(--accent2)}
+.rg-controls{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+.rg-btn{flex:1 1 160px;min-height:64px;border:0;border-radius:999px;padding:16px 24px;font:inherit;font-weight:800;font-size:19px;cursor:pointer;color:#fff;background:var(--accent-deep);transition:background .2s ease,transform .15s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+.rg-btn:hover{background:var(--accent)}
+.rg-btn:active{transform:scale(.98)}
+.rg-btn.rg-jump{background:var(--grey2);border:1px solid rgba(94,177,255,.6)}
+.rg-btn.rg-jump:hover{background:#2c2c2c}
+.rg-note{color:var(--muted);line-height:1.6;margin:16px 0 0;font-size:15px}
+.rg-status{font-weight:700;color:var(--accent2);min-height:1.5em;margin:12px 0 0}
+@media(max-width:640px){.rg-stage canvas{aspect-ratio:4/3}.rg-btn{min-height:72px;font-size:20px}}
+</style></noscript>
 </head>
 <body>
 
@@ -384,6 +402,7 @@ section .sec-head.reveal.in{transform:none}
     <a href="#disenos">Diseños</a>
     <a href="#realidad-aumentada">Realidad aumentada</a>
     <a href="#spotify">Escuchar</a>
+    <a href="#juega-con-ruick">Juego</a>
     <a href="https://wa.me/527201885871?text=Hola%20RUICK%2C%20quiero%20una%20nueva%20cotizaci%C3%B3n%20para%20una%20playera%20personalizada.%20%C2%BFMe%20pueden%20ayudar%3F" target="_blank" rel="noopener">WhatsApp</a>
     <a class="cta" href="#cotiza">Cotiza tu diseño</a>
   </nav>
@@ -722,6 +741,30 @@ section .sec-head.reveal.in{transform:none}
           <a class="btn btn-wa" id="modelWa" href="https://wa.me/527201885871?text=Hola%20RUICK%2C%20ya%20prob%C3%A9%20mi%20dise%C3%B1o%20en%20el%20modelador%203D%20y%20quiero%20cotizar%20mi%20playera%20personalizada." target="_blank" rel="noopener" style="width:100%;justify-content:center">Quiero esta playera, cotizar por WhatsApp</a>
         </div>
       </div>
+    </div>
+  </section>
+
+
+  <section class="juego" id="juega-con-ruick" aria-labelledby="juego-title">
+    <div class="rg-shell">
+      <div class="sec-head reveal reveal-slide">
+        <div>
+          <p class="kicker">Mini juego</p>
+          <h2 id="juego-title">Juega con<br><span class="accent">RUICK</span></h2>
+        </div>
+        <p>Salta con RUICK. Toca para saltar, esquiva los picos. ¿Cuánto aguantas? #HAZLORUICK</p>
+      </div>
+      <div class="rg-stage">
+        <canvas id="rg-canvas" width="1000" height="400" tabindex="0" role="img" aria-label="Mini juego de RUICK: toca, haz clic o pulsa espacio para saltar y esquivar los picos"></canvas>
+        <div class="rg-hud" aria-hidden="true"><span id="rg-score">0 m</span><span class="rg-best" id="rg-best">Récord: 0 m</span></div>
+      </div>
+      <p class="rg-status" id="rg-status" role="status">Pulsa Jugar y a saltar.</p>
+      <div class="rg-controls">
+        <button class="rg-btn" id="rg-play" type="button">▶ Jugar</button>
+        <button class="rg-btn rg-jump" id="rg-jump" type="button">⬆ Saltar</button>
+      </div>
+      <p class="rg-note">También puedes tocar la pantalla del juego o pulsar la barra espaciadora. Tu récord se guarda en este dispositivo y el juego funciona sin internet después de la primera carga.</p>
+      <p class="rg-note" id="rg-motion" hidden>Tu dispositivo tiene activado el movimiento reducido: el juego solo se mueve cuando tú pulsas Jugar.</p>
     </div>
   </section>
 
@@ -1175,6 +1218,171 @@ if ('serviceWorker' in navigator) {
     if(!ticking){ticking=true;requestAnimationFrame(update);}
   },{passive:true});
   update();
+})();
+</script>
+
+<script>
+(function(){
+  var canvas=document.getElementById('rg-canvas'); if(!canvas) return;
+  var ctx=canvas.getContext('2d');
+  var scoreEl=document.getElementById('rg-score'), bestEl=document.getElementById('rg-best');
+  var statusEl=document.getElementById('rg-status'), playBtn=document.getElementById('rg-play'), jumpBtn=document.getElementById('rg-jump');
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    document.getElementById('rg-motion').hidden=false;
+  }
+  var W=1000,H=400,GROUND=H-64;
+  var logo=new Image(); logo.src='assets/e28e7117a53e.jpg';
+  var best=0; try{best=parseInt(localStorage.getItem('ruick-game-best')||'0',10)||0;}catch(e){}
+  var state='idle'; // idle | playing | paused | over
+  var player,obstacles,speed,distance,spawnIn,lastTime,rafId=null,groundOff=0;
+  function reset(){
+    player={x:120,y:GROUND-56,size:56,vy:0,rot:0,onGround:true};
+    obstacles=[]; speed=380; distance=0; spawnIn=520; groundOff=0;
+  }
+  reset();
+  function meters(){return Math.floor(distance/50);}
+  function hud(){
+    scoreEl.textContent=meters()+' m';
+    bestEl.textContent='Récord: '+Math.max(best,meters())+' m';
+  }
+  function setStatus(t){statusEl.textContent=t;}
+  function draw(){
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#05070d'); g.addColorStop(.75,'#071426'); g.addColorStop(1,'#0a1f3d');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // rejilla de fondo en movimiento
+    ctx.strokeStyle='rgba(94,177,255,.13)'; ctx.lineWidth=1;
+    var off=-(groundOff%64);
+    for(var x=off;x<W;x+=64){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,GROUND);ctx.stroke();}
+    for(var y=48;y<GROUND;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // suelo neón
+    ctx.fillStyle='#0a0f1c'; ctx.fillRect(0,GROUND,W,H-GROUND);
+    ctx.save(); ctx.shadowColor='#0a6cff'; ctx.shadowBlur=16;
+    ctx.fillStyle='#5eb1ff'; ctx.fillRect(0,GROUND,W,4); ctx.restore();
+    ctx.fillStyle='rgba(94,177,255,.35)';
+    for(var gx=off;gx<W;gx+=64){ctx.fillRect(gx,GROUND+16,34,4);}
+    // obstáculos
+    obstacles.forEach(function(o){
+      ctx.save(); ctx.shadowColor='#0a6cff'; ctx.shadowBlur=14;
+      ctx.fillStyle='#0a2a52'; ctx.strokeStyle='#5eb1ff'; ctx.lineWidth=3;
+      if(o.type==='spike'){
+        ctx.beginPath(); ctx.moveTo(o.x,GROUND); ctx.lineTo(o.x+o.w/2,GROUND-o.h); ctx.lineTo(o.x+o.w,GROUND); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }else{
+        ctx.fillRect(o.x,GROUND-o.h,o.w,o.h); ctx.strokeRect(o.x,GROUND-o.h,o.w,o.h);
+        ctx.beginPath(); ctx.moveTo(o.x,GROUND-o.h); ctx.lineTo(o.x+o.w,GROUND); ctx.moveTo(o.x+o.w,GROUND-o.h); ctx.lineTo(o.x,GROUND); ctx.stroke();
+      }
+      ctx.restore();
+    });
+    // personaje: cubo con el logo RUICK
+    ctx.save();
+    ctx.translate(player.x+player.size/2,player.y+player.size/2);
+    ctx.rotate(player.rot);
+    ctx.shadowColor='#0a6cff'; ctx.shadowBlur=18;
+    var s=player.size,r=12;
+    ctx.beginPath();
+    ctx.moveTo(-s/2+r,-s/2); ctx.lineTo(s/2-r,-s/2); ctx.quadraticCurveTo(s/2,-s/2,s/2,-s/2+r);
+    ctx.lineTo(s/2,s/2-r); ctx.quadraticCurveTo(s/2,s/2,s/2-r,s/2);
+    ctx.lineTo(-s/2+r,s/2); ctx.quadraticCurveTo(-s/2,s/2,-s/2,s/2-r);
+    ctx.lineTo(-s/2,-s/2+r); ctx.quadraticCurveTo(-s/2,-s/2,-s/2+r,-s/2); ctx.closePath();
+    ctx.fillStyle='#000'; ctx.fill();
+    ctx.clip();
+    if(logo.complete && logo.naturalWidth>0){ctx.drawImage(logo,-s/2,-s/2,s,s);}
+    else{ctx.fillStyle='#fff';ctx.font='bold 15px Archivo,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('RUICK',0,0);}
+    ctx.restore();
+    ctx.save();
+    ctx.translate(player.x+player.size/2,player.y+player.size/2); ctx.rotate(player.rot);
+    ctx.strokeStyle='#5eb1ff'; ctx.lineWidth=3; ctx.strokeRect(-player.size/2,-player.size/2,player.size,player.size);
+    ctx.restore();
+    if(state==='idle'||state==='over'||state==='paused'){
+      ctx.fillStyle='rgba(3,6,12,.55)'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#fff'; ctx.textAlign='center';
+      ctx.font='64px Anton,Archivo,system-ui,sans-serif';
+      ctx.fillText(state==='over'?'¡CHOCASTE!':(state==='paused'?'PAUSA':'RUICK DASH'),W/2,H/2-14);
+      ctx.font='600 26px Archivo,system-ui,sans-serif'; ctx.fillStyle='#5eb1ff';
+      ctx.fillText(state==='over'?('Llegaste a '+meters()+' m · pulsa Jugar otra vez'):(state==='paused'?'Pulsa Seguir para continuar':'Toca o pulsa espacio para saltar'),W/2,H/2+34);
+    }
+  }
+  function spawn(){
+    var r=Math.random();
+    if(r<.55){obstacles.push({type:'spike',x:W+40,w:46,h:52});}
+    else if(r<.8){obstacles.push({type:'spike',x:W+40,w:46,h:52});obstacles.push({type:'spike',x:W+86,w:46,h:52});}
+    else{obstacles.push({type:'block',x:W+40,w:52,h:52});}
+    spawnIn=560+Math.random()*420;
+  }
+  function gameOver(){
+    state='over';
+    if(meters()>best){best=meters();try{localStorage.setItem('ruick-game-best',String(best));}catch(e){}}
+    playBtn.textContent='▶ Jugar otra vez';
+    setStatus('¡Chocaste! Llegaste a '+meters()+' m. Récord: '+best+' m. ¿Otra vez? #HAZLORUICK');
+    hud(); draw();
+  }
+  function step(now){
+    if(state!=='playing'){rafId=null;return;}
+    var dt=Math.min((now-lastTime)/1000,.033); lastTime=now;
+    speed=Math.min(speed+dt*9,780);
+    distance+=speed*dt; groundOff+=speed*dt;
+    player.vy+=2400*dt; player.y+=player.vy*dt;
+    if(player.y>=GROUND-player.size){
+      player.y=GROUND-player.size; player.vy=0; player.onGround=true;
+      player.rot=Math.round(player.rot/(Math.PI/2))*(Math.PI/2);
+    }else{
+      player.onGround=false; player.rot+=dt*7.2;
+    }
+    spawnIn-=speed*dt; if(spawnIn<=0) spawn();
+    var px=player.x+8,pw=player.size-16,py=player.y+8,ph=player.size-16;
+    for(var i=obstacles.length-1;i>=0;i--){
+      var o=obstacles[i]; o.x-=speed*dt;
+      if(o.x+o.w<-60){obstacles.splice(i,1);continue;}
+      var ox=o.type==='spike'?o.x+11:o.x+4, ow=o.type==='spike'?o.w-22:o.w-8;
+      var oy=GROUND-o.h+(o.type==='spike'?14:4), oh=o.h-(o.type==='spike'?14:4);
+      if(px<ox+ow && px+pw>ox && py<oy+oh && py+ph>oy){gameOver();return;}
+    }
+    hud(); draw();
+    rafId=requestAnimationFrame(step);
+  }
+  function start(){
+    if(state==='paused'){
+      state='playing'; playBtn.textContent='⏸ Pausar'; setStatus('¡A saltar! Toca para saltar.');
+      lastTime=performance.now(); rafId=requestAnimationFrame(step); return;
+    }
+    if(state==='playing'){pause();return;}
+    reset(); state='playing';
+    playBtn.textContent='⏸ Pausar'; setStatus('¡A saltar! Toca para saltar y esquiva los picos.');
+    hud(); lastTime=performance.now();
+    if(rafId) cancelAnimationFrame(rafId);
+    rafId=requestAnimationFrame(step);
+  }
+  function pause(){
+    if(state!=='playing') return;
+    state='paused'; playBtn.textContent='▶ Seguir'; setStatus('Juego en pausa. Pulsa Seguir cuando quieras.');
+    draw();
+  }
+  function jump(){
+    if(state==='idle'||state==='over'){start();return;}
+    if(state==='paused'){start();return;}
+    if(player.onGround){player.vy=-980;player.onGround=false;}
+  }
+  playBtn.addEventListener('click',function(){start();canvas.focus({preventScroll:true});});
+  jumpBtn.addEventListener('pointerdown',function(e){e.preventDefault();jump();});
+  canvas.addEventListener('pointerdown',function(e){e.preventDefault();canvas.focus({preventScroll:true});jump();});
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space'||e.code==='ArrowUp'){
+      var r=canvas.getBoundingClientRect();
+      var visible=r.bottom>0&&r.top<window.innerHeight;
+      if(state==='playing'||document.activeElement===canvas){
+        if(visible){e.preventDefault();jump();}
+      }
+    }
+  });
+  document.addEventListener('visibilitychange',function(){if(document.hidden)pause();});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(entries){
+      if(!entries[0].isIntersecting) pause();
+    },{threshold:.25}).observe(canvas);
+  }
+  logo.addEventListener('load',draw);
+  hud(); draw();
 })();
 </script>
 </body>
