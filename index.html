@@ -358,6 +358,21 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .view-toggle button{flex:1;padding:12px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:800;cursor:pointer;min-height:50px}
 .view-toggle button[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
 @media(prefers-reduced-motion:reduce){.shirt-wrap{transition:none}}
+
+/* ---------- Efecto inmersivo tipo pasarela (2026-12-13) ---------- */
+.hero{overflow:hidden}
+.giant-ruick{position:absolute;left:50%;top:8%;transform:translate3d(-50%,0,0);font-family:"Anton",sans-serif;font-size:clamp(150px,34vw,520px);line-height:.85;letter-spacing:.02em;color:transparent;-webkit-text-stroke:2px rgba(94,177,255,.20);white-space:nowrap;pointer-events:none;user-select:none;z-index:-1;will-change:transform}
+.card.reveal{transform:translateY(38px) scale(.93);opacity:0}
+.card.reveal.in{transform:none;opacity:1}
+.card .ph img{transform:scale(1.08)}
+.card:hover .ph img{transform:scale(1.13)}
+section .sec-head.reveal{transform:translateY(30px)}
+section .sec-head.reveal.in{transform:none}
+@media(prefers-reduced-motion:reduce){
+  .giant-ruick{transform:translate3d(-50%,0,0)!important}
+  .card.reveal,.card.reveal.in,section .sec-head.reveal{transform:none;opacity:1;transition:none}
+  .card .ph img,.card:hover .ph img{transform:none}
+}
 </style>
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -377,6 +392,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 <main>
   <!-- Hero -->
   <div class="hero" id="inicio">
+    <div class="giant-ruick" id="giantRuick" aria-hidden="true">RUICK</div>
     <div>
       <p class="eyebrow">Playeras personalizadas</p>
       <h1>
@@ -1138,6 +1154,28 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function(){});
   });
 }
+</script>
+
+<script>
+(function(){
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var giant=document.getElementById("giantRuick");
+  if(reduced||!giant) return;
+  var ticking=false;
+  function update(){
+    ticking=false;
+    var y=window.scrollY||0;
+    var vh=window.innerHeight||1;
+    if(y>vh*1.2) return;
+    var p=Math.min(y/vh,1);
+    giant.style.transform="translate3d(calc(-50% + "+(p*-70)+"px),"+(p*120)+"px,0) scale("+(1+p*.18)+")";
+    giant.style.opacity=String(1-p*.55);
+  }
+  window.addEventListener("scroll",function(){
+    if(!ticking){ticking=true;requestAnimationFrame(update);}
+  },{passive:true});
+  update();
+})();
 </script>
 </body>
 </html>
