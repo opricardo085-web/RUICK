@@ -357,6 +357,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .view-toggle{display:flex;gap:10px}
 .view-toggle button{flex:1;padding:12px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:800;cursor:pointer;min-height:50px}
 .view-toggle button[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
+.model-status{color:var(--accent2);font-weight:700;line-height:1.5;margin:12px 0 0;min-height:1.5em}
+.model-note{color:var(--muted);line-height:1.55;margin:10px 0 0;font-size:15px}
 @media(prefers-reduced-motion:reduce){.shirt-wrap{transition:none}}
 
 /* ---------- Efecto inmersivo tipo pasarela (2026-12-13) ---------- */
@@ -836,6 +838,8 @@ img,video,canvas,iframe{max-width:100%}
             </div>
           </div>
           <a class="btn btn-wa" id="modelWa" href="https://wa.me/527201885871?text=Hola%20RUICK%2C%20ya%20prob%C3%A9%20mi%20dise%C3%B1o%20en%20el%20modelador%203D%20y%20quiero%20cotizar%20mi%20playera%20personalizada." target="_blank" rel="noopener" style="width:100%;justify-content:center">Quiero esta playera, cotizar por WhatsApp</a>
+          <p class="model-note">Al cotizar se genera una imagen de tu vista previa para enviarla junto con tu mensaje.</p>
+          <p class="model-status" id="modelStatus" role="status" aria-live="polite"></p>
         </div>
       </div>
     </div>
@@ -1203,12 +1207,15 @@ img,video,canvas,iframe{max-width:100%}
   var customColor = document.getElementById('customColor');
   var modelWa = document.getElementById('modelWa');
   var currentColor = 'Negro';
+  var currentHex = '#111111';
+  var currentView = 'frente';
+  var modelStatus = document.getElementById('modelStatus');
   function updateWa(){
-    var msg = 'Hola RUICK, ya probé mi diseño en el modelador 3D. Quiero cotizar mi playera personalizada en color ' + currentColor + '.';
+    var msg = 'Hola RUICK, ya probé mi diseño en el modelador 3D. Quiero cotizar mi playera personalizada en color ' + currentColor + ', vista ' + currentView + '. Te envío la imagen de mi vista previa.';
     modelWa.href = 'https://wa.me/527201885871?text=' + encodeURIComponent(msg);
   }
   function setColor(name, hex, btn){
-    currentColor = name;
+    currentColor = name; currentHex = hex;
     shirtBody.setAttribute('fill', hex);
     colorName.textContent = name;
     customColor.value = hex;
@@ -1295,7 +1302,7 @@ img,video,canvas,iframe{max-width:100%}
   var frontBtn = document.getElementById('viewFront');
   var backBtn = document.getElementById('viewBack');
   function setView(back){
-    flipped = back;
+    flipped = back; currentView = back ? 'espalda' : 'frente'; updateWa();
     frontBtn.setAttribute('aria-pressed', back ? 'false' : 'true');
     backBtn.setAttribute('aria-pressed', back ? 'true' : 'false');
     wrapEl.style.transform = 'rotateY(' + (back ? 180 : 0) + 'deg)';
@@ -1304,6 +1311,106 @@ img,video,canvas,iframe{max-width:100%}
   }
   frontBtn.addEventListener('click', function(){ setView(false); });
   backBtn.addEventListener('click', function(){ setView(true); });
+
+  function quoteMessage(attachNote){
+    return 'Hola RUICK, ya probé mi diseño en el modelador 3D. Quiero cotizar mi playera personalizada en color ' + currentColor + ', vista ' + currentView + '.' + (attachNote ? ' ' + attachNote : ' Te envío la imagen de mi vista previa.');
+  }
+  function makePreviewPng(){
+    var W = 900, H = 1120;
+    var canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#070707'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.font = '900 64px Arial, sans-serif'; ctx.fillText('RUICK', W/2, 84);
+    ctx.fillStyle = '#5eb1ff'; ctx.font = '700 30px Arial, sans-serif';
+    ctx.fillText('Vista previa de mi playera', W/2, 128);
+    // Playera: mismo trazo SVG del modelador, escalado a canvas
+    var scale = 1.85, ox = (W - 400*scale)/2, oy = 150;
+    ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
+    var shirtPath = new Path2D('M132 58 L72 78 L28 152 L92 178 L92 342 Q200 358 308 342 L308 178 L372 152 L328 78 L268 58 Q200 98 132 58 Z');
+    ctx.fillStyle = currentHex; ctx.fill(shirtPath);
+    var shade = ctx.createLinearGradient(0,0,400,0);
+    shade.addColorStop(0,'rgba(0,0,0,.38)'); shade.addColorStop(.22,'rgba(255,255,255,.14)');
+    shade.addColorStop(.5,'rgba(255,255,255,0)'); shade.addColorStop(.78,'rgba(0,0,0,.18)');
+    shade.addColorStop(1,'rgba(0,0,0,.42)');
+    ctx.fillStyle = shade; ctx.fill(shirtPath);
+    var light = ctx.createLinearGradient(0,0,0,400);
+    light.addColorStop(0,'rgba(255,255,255,.16)'); light.addColorStop(.45,'rgba(255,255,255,0)');
+    light.addColorStop(1,'rgba(0,0,0,.28)');
+    ctx.fillStyle = light; ctx.fill(shirtPath);
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.stroke(shirtPath);
+    ctx.beginPath(); ctx.moveTo(132,58); ctx.quadraticCurveTo(200,98,268,58);
+    ctx.quadraticCurveTo(200,82,132,58); ctx.closePath();
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill();
+    // Diseño en su posición/tamaño relativos a la playera
+    var wrap = document.getElementById('shirtWrap');
+    var relX = printArea.offsetLeft / wrap.clientWidth * 400;
+    var relY = printArea.offsetTop / wrap.clientHeight * 400;
+    var relW = printArea.offsetWidth / wrap.clientWidth * 400;
+    var relH = printArea.offsetHeight / wrap.clientHeight * 400;
+    if(!printImg.hidden && printImg.naturalWidth){
+      ctx.save();
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(relX, relY, relW, relH, 14); else ctx.rect(relX, relY, relW, relH);
+      ctx.clip();
+      var s = Number(sizeRange.value) / 100;
+      var ratio = Math.min(relW / printImg.naturalWidth, relH / printImg.naturalHeight);
+      var dw = printImg.naturalWidth * ratio * s, dh = printImg.naturalHeight * ratio * s;
+      ctx.drawImage(printImg, relX + (relW-dw)/2, relY + (relH-dh)/2, dw, dh);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.setLineDash([8,7]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
+      ctx.strokeRect(relX, relY, relW, relH);
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '700 17px Arial, sans-serif';
+      ctx.fillText(currentView === 'espalda' ? 'Tu diseño' : 'Tu diseño', relX + relW/2, relY + relH/2 - 4);
+      ctx.fillText(currentView === 'espalda' ? 'en la espalda' : 'aquí', relX + relW/2, relY + relH/2 + 20);
+      ctx.restore();
+    }
+    ctx.restore();
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 38px Arial, sans-serif';
+    ctx.fillText('Color: ' + currentColor + '  ·  Vista: ' + currentView, W/2, 1006);
+    ctx.fillStyle = '#b9d9ff'; ctx.font = '700 30px Arial, sans-serif';
+    ctx.fillText('Quiero cotizar esta playera · RUICK Morelia', W/2, 1058);
+    return canvas.toDataURL('image/png');
+  }
+  function dataUrlToFile(dataUrl, name){
+    var parts = dataUrl.split(','), mime = parts[0].match(/:(.*?);/)[1];
+    var bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+    return new File([arr], name, {type:mime});
+  }
+  modelWa.addEventListener('click', function(e){
+    e.preventDefault();
+    var dataUrl;
+    try { dataUrl = makePreviewPng(); }
+    catch(err){ window.open(modelWa.href, '_blank', 'noopener'); return; }
+    var file = null;
+    try { file = dataUrlToFile(dataUrl, 'ruick-vista-previa.png'); } catch(err){}
+    var msg = quoteMessage();
+    if(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      modelStatus.textContent = 'Elige WhatsApp y envía la imagen a RUICK (720 188 5871).';
+      navigator.share({files:[file], title:'Mi vista previa RUICK', text:msg}).then(function(){
+        modelStatus.textContent = 'Imagen lista para enviar por WhatsApp a RUICK.';
+      }).catch(function(err){
+        if(err && err.name === 'AbortError'){
+          modelStatus.textContent = 'Cancelaste el envío. Toca de nuevo el botón cuando quieras cotizar.';
+        } else { downloadAndOpenWhatsApp(dataUrl); }
+      });
+    } else {
+      downloadAndOpenWhatsApp(dataUrl);
+    }
+  });
+  function downloadAndOpenWhatsApp(dataUrl){
+    var a = document.createElement('a');
+    a.href = dataUrl; a.download = 'ruick-vista-previa.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    modelStatus.textContent = 'Se descargó tu vista previa. En WhatsApp adjunta la imagen descargada (ruick-vista-previa.png) para enviarla a RUICK.';
+    var msg = quoteMessage('Te adjunto la imagen descargada de mi vista previa.');
+    setTimeout(function(){
+      window.open('https://wa.me/527201885871?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    }, 450);
+  }
   updateWa();
 })();
 </script>
