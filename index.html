@@ -394,6 +394,12 @@ img,video,canvas,iframe{max-width:100%}
 .rg-btn.rg-jump:hover{background:#2c2c2c}
 .rg-note{color:var(--muted);line-height:1.6;margin:16px 0 0;font-size:15px}
 .rg-status{font-weight:700;color:var(--accent2);min-height:1.5em;margin:12px 0 0}
+.rg-music{margin-top:18px;min-width:0}
+.rg-music label{display:block;font-weight:800;margin:0 0 10px;font-size:17px}
+.rg-music select{display:block;width:100%;max-width:100%;min-height:58px;padding:14px 44px 14px 18px;border-radius:16px;border:1px solid rgba(94,177,255,.6);background:#0a1220;color:#fff;font:inherit;font-size:17px;font-weight:700;text-overflow:ellipsis;cursor:pointer}
+.rg-spotify{margin-top:14px;min-width:0}
+.rg-spotify iframe{display:block;width:100%;max-width:100%;height:152px;border:0;border-radius:16px}
+.rg-music-note{color:var(--muted);line-height:1.55;margin:10px 0 0;font-size:15px}
 @media(max-width:720px){
   body{padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   section{padding:56px 18px}
@@ -848,6 +854,25 @@ img,video,canvas,iframe{max-width:100%}
       <div class="rg-stage">
         <canvas id="rg-canvas" width="1000" height="400" tabindex="0" role="img" aria-label="Mini juego de RUICK: toca, haz clic o pulsa espacio para saltar y esquivar los picos"></canvas>
         <div class="rg-hud" aria-hidden="true"><span id="rg-score">0 m</span><span class="rg-best" id="rg-best">Récord: 0 m</span></div>
+      </div>
+      <div class="rg-music">
+        <label for="rg-song">🎵 Elige tu canción para jugar</label>
+        <select id="rg-song" aria-label="Elige tu canción para jugar">
+          <option value="11vsbIlxLB1ojx2sNqhU0Q">BbY WOW — KAROL G</option>
+          <option value="11MyiSGZSYSmhhqwGUTtAq">Sad Girl — Lana Del Rey</option>
+          <option value="6bQsFck5fRznOrCfJMxF1c">CARITA FELIZ — Myke Towers</option>
+          <option value="2vtmY2mSccRzKGjtcHSzI3">Diet Mountain Dew — Lana Del Rey</option>
+          <option value="3agTX6v1AbfY3mMA8qX2Bh">EN LA PEDA — Junior H</option>
+          <option value="4VQH4VluDUOsOuDxccTeyN">Sanctuary — Joji</option>
+          <option value="7MXVkk9YMctZqd1Srtv4MB">Starboy — The Weeknd</option>
+          <option value="7JZCzh0bOodHRR4ctUdWft">Selfies — Natanael Cano</option>
+          <option value="6Bcy1jJFcIAuAzJMtfpImi">Ya Te Olvidé — Natanael Cano</option>
+          <option value="127UT7AiWflJwjXWUBBVTQ">O Me Voy O Te Vas — Natanael Cano</option>
+        </select>
+        <div class="rg-spotify" id="rg-spotify">
+          <iframe title="Reproductor de Spotify para el mini juego RUICK" src="https://open.spotify.com/embed/track/11vsbIlxLB1ojx2sNqhU0Q?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+        </div>
+        <p class="rg-music-note">Elige tu canción y dale play 🎵 Al perder, la música se pausa y el marcador vuelve a 0. Spotify puede pedir iniciar sesión para escuchar la canción completa.</p>
       </div>
       <p class="rg-status" id="rg-status" role="status">Pulsa Jugar y a saltar.</p>
       <div class="rg-controls">
@@ -1318,6 +1343,35 @@ if ('serviceWorker' in navigator) {
   var ctx=canvas.getContext('2d');
   var scoreEl=document.getElementById('rg-score'), bestEl=document.getElementById('rg-best');
   var statusEl=document.getElementById('rg-status'), playBtn=document.getElementById('rg-play'), jumpBtn=document.getElementById('rg-jump');
+  var songSel=document.getElementById('rg-song'), spotifyBox=document.getElementById('rg-spotify');
+  var spotifyCtrl=null, lastMeters=0;
+  function spotifyPlay(){try{if(spotifyCtrl&&spotifyCtrl.play)spotifyCtrl.play();}catch(e){}}
+  function spotifyPause(){try{if(spotifyCtrl&&spotifyCtrl.pause)spotifyCtrl.pause();}catch(e){}}
+  if(songSel){
+    songSel.addEventListener('change',function(){
+      var uri='spotify:track:'+songSel.value;
+      if(spotifyCtrl&&spotifyCtrl.loadUri){
+        try{spotifyCtrl.loadUri(uri);}catch(e){}
+        if(state==='playing')setTimeout(spotifyPlay,350);
+      }else if(spotifyBox){
+        spotifyBox.innerHTML='<iframe title="Reproductor de Spotify para el mini juego RUICK" src="https://open.spotify.com/embed/track/'+songSel.value+'?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
+      }
+    });
+  }
+  window.onSpotifyIframeApiReady=function(IFrameAPI){
+    if(!spotifyBox||!songSel)return;
+    spotifyBox.innerHTML='<div id="rg-spotify-embed"></div>';
+    IFrameAPI.createController(document.getElementById('rg-spotify-embed'),{uri:'spotify:track:'+songSel.value,width:'100%',height:'152'},function(ctrl){
+      spotifyCtrl=ctrl;
+      if(state==='playing')spotifyPlay();
+    });
+  };
+  (function loadSpotifyApi(){
+    var sc=document.createElement('script');
+    sc.src='https://open.spotify.com/embed/iframe-api/v1';
+    sc.async=true;
+    document.body.appendChild(sc);
+  })();
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     document.getElementById('rg-motion').hidden=false;
   }
@@ -1391,7 +1445,7 @@ if ('serviceWorker' in navigator) {
       ctx.font='64px Anton,Archivo,system-ui,sans-serif';
       ctx.fillText(state==='over'?'¡CHOCASTE!':(state==='paused'?'PAUSA':'RUICK DASH'),W/2,H/2-14);
       ctx.font='600 26px Archivo,system-ui,sans-serif'; ctx.fillStyle='#5eb1ff';
-      ctx.fillText(state==='over'?('Llegaste a '+meters()+' m · pulsa Jugar otra vez'):(state==='paused'?'Pulsa Seguir para continuar':'Toca o pulsa espacio para saltar'),W/2,H/2+34);
+      ctx.fillText(state==='over'?('Llegaste a '+lastMeters+' m · pulsa Jugar otra vez'):(state==='paused'?'Pulsa Seguir para continuar':'Toca o pulsa espacio para saltar'),W/2,H/2+34);
     }
   }
   function spawn(){
@@ -1403,9 +1457,12 @@ if ('serviceWorker' in navigator) {
   }
   function gameOver(){
     state='over';
-    if(meters()>best){best=meters();try{localStorage.setItem('ruick-game-best',String(best));}catch(e){}}
+    spotifyPause();
+    lastMeters=meters();
+    if(lastMeters>best){best=lastMeters;try{localStorage.setItem('ruick-game-best',String(best));}catch(e){}}
+    distance=0;
     playBtn.textContent='▶ Jugar otra vez';
-    setStatus('¡Chocaste! Llegaste a '+meters()+' m. Récord: '+best+' m. ¿Otra vez? #HAZLORUICK');
+    setStatus('¡Chocaste! Llegaste a '+lastMeters+' m. Récord: '+best+' m. Marcador reiniciado. ¿Otra vez? #HAZLORUICK');
     hud(); draw();
   }
   function step(now){
@@ -1434,11 +1491,11 @@ if ('serviceWorker' in navigator) {
   }
   function start(){
     if(state==='paused'){
-      state='playing'; playBtn.textContent='⏸ Pausar'; setStatus('¡A saltar! Toca para saltar.');
+      state='playing'; spotifyPlay(); playBtn.textContent='⏸ Pausar'; setStatus('¡A saltar! Toca para saltar.');
       lastTime=performance.now(); rafId=requestAnimationFrame(step); return;
     }
     if(state==='playing'){pause();return;}
-    reset(); state='playing';
+    reset(); lastMeters=0; state='playing'; spotifyPlay();
     playBtn.textContent='⏸ Pausar'; setStatus('¡A saltar! Toca para saltar y esquiva los picos.');
     hud(); lastTime=performance.now();
     if(rafId) cancelAnimationFrame(rafId);
@@ -1446,7 +1503,7 @@ if ('serviceWorker' in navigator) {
   }
   function pause(){
     if(state!=='playing') return;
-    state='paused'; playBtn.textContent='▶ Seguir'; setStatus('Juego en pausa. Pulsa Seguir cuando quieras.');
+    state='paused'; spotifyPause(); playBtn.textContent='▶ Seguir'; setStatus('Juego en pausa. Pulsa Seguir cuando quieras.');
     draw();
   }
   function jump(){
