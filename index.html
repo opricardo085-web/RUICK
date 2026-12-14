@@ -838,7 +838,7 @@ img,video,canvas,iframe{max-width:100%}
             </div>
           </div>
           <a class="btn btn-wa" id="modelWa" href="https://wa.me/527201885871?text=Hola%20RUICK%2C%20ya%20prob%C3%A9%20mi%20dise%C3%B1o%20en%20el%20modelador%203D%20y%20quiero%20cotizar%20mi%20playera%20personalizada." target="_blank" rel="noopener" style="width:100%;justify-content:center">Quiero esta playera, cotizar por WhatsApp</a>
-          <p class="model-note">Al cotizar se genera una imagen de tu vista previa para enviarla junto con tu mensaje.</p>
+          <p class="model-note">Al cotizar se descarga la captura de tu vista previa y se abre directo el chat de WhatsApp de RUICK con tu mensaje. Solo adjunta la imagen descargada en el chat.</p>
           <p class="model-status" id="modelStatus" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -1211,7 +1211,7 @@ img,video,canvas,iframe{max-width:100%}
   var currentView = 'frente';
   var modelStatus = document.getElementById('modelStatus');
   function updateWa(){
-    var msg = 'Hola RUICK, ya probé mi diseño en el modelador 3D. Quiero cotizar mi playera personalizada en color ' + currentColor + ', vista ' + currentView + '. Te envío la imagen de mi vista previa.';
+    var msg = 'Hola RUICK, ya probé mi diseño en el modelador 3D. Quiero cotizar mi playera personalizada en color ' + currentColor + ', vista ' + currentView + '. Te adjunto la captura de mi vista previa (se descargó en mi celular).';
     modelWa.href = 'https://wa.me/527201885871?text=' + encodeURIComponent(msg);
   }
   function setColor(name, hex, btn){
@@ -1313,7 +1313,7 @@ img,video,canvas,iframe{max-width:100%}
   backBtn.addEventListener('click', function(){ setView(true); });
 
   function quoteMessage(attachNote){
-    return 'Hola RUICK, ya probé mi diseño en el modelador 3D. Quiero cotizar mi playera personalizada en color ' + currentColor + ', vista ' + currentView + '.' + (attachNote ? ' ' + attachNote : ' Te envío la imagen de mi vista previa.');
+    return 'Hola RUICK, ya probé mi diseño en el modelador 3D. Quiero cotizar mi playera personalizada en color ' + currentColor + ', vista ' + currentView + '.' + (attachNote ? ' ' + attachNote : ' Te adjunto la captura de mi vista previa (se descargó en mi celular).');
   }
   function makePreviewPng(){
     var W = 900, H = 1120;
@@ -1374,43 +1374,24 @@ img,video,canvas,iframe{max-width:100%}
     ctx.fillText('Quiero cotizar esta playera · RUICK Morelia', W/2, 1058);
     return canvas.toDataURL('image/png');
   }
-  function dataUrlToFile(dataUrl, name){
-    var parts = dataUrl.split(','), mime = parts[0].match(/:(.*?);/)[1];
-    var bin = atob(parts[1]), arr = new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
-    return new File([arr], name, {type:mime});
-  }
   modelWa.addEventListener('click', function(e){
     e.preventDefault();
-    var dataUrl;
-    try { dataUrl = makePreviewPng(); }
-    catch(err){ window.open(modelWa.href, '_blank', 'noopener'); return; }
-    var file = null;
-    try { file = dataUrlToFile(dataUrl, 'ruick-vista-previa.png'); } catch(err){}
-    var msg = quoteMessage();
-    if(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
-      modelStatus.textContent = 'Elige WhatsApp y envía la imagen a RUICK (720 188 5871).';
-      navigator.share({files:[file], title:'Mi vista previa RUICK', text:msg}).then(function(){
-        modelStatus.textContent = 'Imagen lista para enviar por WhatsApp a RUICK.';
-      }).catch(function(err){
-        if(err && err.name === 'AbortError'){
-          modelStatus.textContent = 'Cancelaste el envío. Toca de nuevo el botón cuando quieras cotizar.';
-        } else { downloadAndOpenWhatsApp(dataUrl); }
-      });
+    var waUrl = 'https://wa.me/527201885871?text=' + encodeURIComponent(quoteMessage());
+    var dataUrl = null;
+    try { dataUrl = makePreviewPng(); } catch(err){}
+    if(dataUrl){
+      // Descarga y apertura en el mismo gesto, sin esperas, para que el
+      // navegador no bloquee la ventana de WhatsApp.
+      modelStatus.textContent = 'Se descargó tu captura, adjúntala en el chat de WhatsApp.';
+      var a = document.createElement('a');
+      a.href = dataUrl; a.download = 'ruick-vista-previa.png';
+      document.body.appendChild(a); a.click(); a.remove();
     } else {
-      downloadAndOpenWhatsApp(dataUrl);
+      modelStatus.textContent = 'Abriendo el chat de WhatsApp de RUICK…';
     }
+    var win = window.open(waUrl, '_blank', 'noopener');
+    if(!win){ window.location.href = waUrl; }
   });
-  function downloadAndOpenWhatsApp(dataUrl){
-    var a = document.createElement('a');
-    a.href = dataUrl; a.download = 'ruick-vista-previa.png';
-    document.body.appendChild(a); a.click(); a.remove();
-    modelStatus.textContent = 'Se descargó tu vista previa. En WhatsApp adjunta la imagen descargada (ruick-vista-previa.png) para enviarla a RUICK.';
-    var msg = quoteMessage('Te adjunto la imagen descargada de mi vista previa.');
-    setTimeout(function(){
-      window.open('https://wa.me/527201885871?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-    }, 450);
-  }
   updateWa();
 })();
 </script>

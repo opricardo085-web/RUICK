@@ -1,4 +1,4 @@
-const CACHE = 'ruick-v15';
+const CACHE = 'ruick-v16';
 const ASSETS = [
   './',
   './index.html',
