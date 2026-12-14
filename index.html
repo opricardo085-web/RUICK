@@ -359,6 +359,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .view-toggle button[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
 .model-status{color:var(--accent2);font-weight:700;line-height:1.5;margin:12px 0 0;min-height:1.5em}
 .model-note{color:var(--muted);line-height:1.55;margin:10px 0 0;font-size:15px}
+.btn-download{background:#fff;color:#111;width:100%;margin-bottom:12px}
+.btn-download:hover{background:#dbeafe}
+.capture-preview{display:none;width:150px;border-radius:14px;border:1px solid var(--line);margin:12px auto 0}
+.capture-preview.show{display:block}
 @media(prefers-reduced-motion:reduce){.shirt-wrap{transition:none}}
 
 /* ---------- Efecto inmersivo tipo pasarela (2026-12-13) ---------- */
@@ -837,8 +841,13 @@ img,video,canvas,iframe{max-width:100%}
               <button type="button" id="viewBack" aria-pressed="false">Espalda</button>
             </div>
           </div>
-          <a class="btn btn-wa" id="modelWa" href="https://wa.me/527201885871?text=Hola%20RUICK%2C%20ya%20prob%C3%A9%20mi%20dise%C3%B1o%20en%20el%20modelador%203D%20y%20quiero%20cotizar%20mi%20playera%20personalizada." target="_blank" rel="noopener" style="width:100%;justify-content:center">Quiero esta playera, cotizar por WhatsApp</a>
-          <p class="model-note">Al cotizar se descarga la captura de tu vista previa y se abre directo el chat de WhatsApp de RUICK con tu mensaje. Solo adjunta la imagen descargada en el chat.</p>
+          <div class="group">
+            <h3>5. Cotiza tu playera</h3>
+            <a class="btn btn-download" id="modelDownload" href="#" download="ruick-vista-previa.png">Paso 1 · Descargar mi captura</a>
+            <a class="btn btn-wa" id="modelWa" href="https://wa.me/527201885871?text=Hola%20RUICK%2C%20ya%20prob%C3%A9%20mi%20dise%C3%B1o%20en%20el%20modelador%203D%20y%20quiero%20cotizar%20mi%20playera%20personalizada." target="_blank" rel="noopener" style="width:100%;justify-content:center">Paso 2 · Ir a WhatsApp y adjuntar la captura</a>
+            <img class="capture-preview" id="capturePreview" alt="Captura de tu vista previa. Si la descarga no funciona, mantén presionada esta imagen para guardarla.">
+            <p class="model-note">Primero descarga la captura de tu vista previa (paso 1) y después ve a WhatsApp (paso 2) y adjunta la imagen descargada en el chat. Si tu celular no descarga, mantén presionada la imagen de arriba para guardarla.</p>
+          </div>
           <p class="model-status" id="modelStatus" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -1372,26 +1381,44 @@ img,video,canvas,iframe{max-width:100%}
     ctx.fillText('Color: ' + currentColor + '  ·  Vista: ' + currentView, W/2, 1006);
     ctx.fillStyle = '#b9d9ff'; ctx.font = '700 30px Arial, sans-serif';
     ctx.fillText('Quiero cotizar esta playera · RUICK Morelia', W/2, 1058);
-    return canvas.toDataURL('image/png');
+    return canvas;
   }
-  modelWa.addEventListener('click', function(e){
-    e.preventDefault();
-    var waUrl = 'https://wa.me/527201885871?text=' + encodeURIComponent(quoteMessage());
-    var dataUrl = null;
-    try { dataUrl = makePreviewPng(); } catch(err){}
-    if(dataUrl){
-      // Descarga y apertura en el mismo gesto, sin esperas, para que el
-      // navegador no bloquee la ventana de WhatsApp.
-      modelStatus.textContent = 'Se descargó tu captura, adjúntala en el chat de WhatsApp.';
-      var a = document.createElement('a');
-      a.href = dataUrl; a.download = 'ruick-vista-previa.png';
-      document.body.appendChild(a); a.click(); a.remove();
-    } else {
-      modelStatus.textContent = 'Abriendo el chat de WhatsApp de RUICK…';
-    }
-    var win = window.open(waUrl, '_blank', 'noopener');
-    if(!win){ window.location.href = waUrl; }
+  // Flujo en dos pasos: el enlace de descarga ya trae la captura lista
+  // (blob) ANTES del toque, así el toque del cliente es una descarga
+  // nativa sin navegación compitiendo. Antes, descargar y abrir wa.me
+  // en el mismo gesto hacía que Android cancelara la descarga.
+  var modelDownload = document.getElementById('modelDownload');
+  var capturePreview = document.getElementById('capturePreview');
+  var captureUrl = null, captureTimer = null;
+  function refreshCapture(){
+    if(captureTimer) clearTimeout(captureTimer);
+    captureTimer = setTimeout(function(){
+      try{
+        makePreviewPng().toBlob(function(blob){
+          if(!blob) return;
+          var oldUrl = captureUrl;
+          captureUrl = URL.createObjectURL(blob);
+          modelDownload.href = captureUrl;
+          capturePreview.src = captureUrl;
+          capturePreview.classList.add('show');
+          // Revocar el anterior con calma, nunca el que se está usando.
+          if(oldUrl) setTimeout(function(){ URL.revokeObjectURL(oldUrl); }, 60000);
+        }, 'image/png');
+      }catch(err){}
+    }, 250);
+  }
+  modelDownload.addEventListener('click', function(){
+    modelStatus.textContent = 'Captura descargada. Ahora toca el paso 2 y adjúntala en el chat de WhatsApp.';
   });
+  // Regenerar la captura ante cualquier cambio de la vista previa.
+  ['input','change'].forEach(function(ev){
+    document.getElementById('modela-tu-playera').addEventListener(ev, refreshCapture, true);
+  });
+  printArea.addEventListener('pointerup', refreshCapture);
+  swatches.addEventListener('click', refreshCapture);
+  frontBtn.addEventListener('click', refreshCapture);
+  backBtn.addEventListener('click', refreshCapture);
+  refreshCapture();
   updateWa();
 })();
 </script>
