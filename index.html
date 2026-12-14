@@ -872,7 +872,7 @@ img,video,canvas,iframe{max-width:100%}
         <div class="rg-spotify" id="rg-spotify">
           <iframe title="Reproductor de Spotify para el mini juego RUICK" src="https://open.spotify.com/embed/track/11vsbIlxLB1ojx2sNqhU0Q?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
         </div>
-        <p class="rg-music-note">Elige tu canción y dale play 🎵 Al perder, la música se pausa y el marcador vuelve a 0. Spotify puede pedir iniciar sesión para escuchar la canción completa.</p>
+        <p class="rg-music-note">Elige tu canción y dale play 🎵 La canción se repite mientras juegas y solo se pausa al perder; el marcador vuelve a 0. Spotify puede pedir iniciar sesión para escuchar la canción completa.</p>
       </div>
       <p class="rg-status" id="rg-status" role="status">Pulsa Jugar y a saltar.</p>
       <div class="rg-controls">
@@ -1345,11 +1345,55 @@ if ('serviceWorker' in navigator) {
   var statusEl=document.getElementById('rg-status'), playBtn=document.getElementById('rg-play'), jumpBtn=document.getElementById('rg-jump');
   var songSel=document.getElementById('rg-song'), spotifyBox=document.getElementById('rg-spotify');
   var spotifyCtrl=null, lastMeters=0;
-  function spotifyPlay(){try{if(spotifyCtrl&&spotifyCtrl.play)spotifyCtrl.play();}catch(e){}}
-  function spotifyPause(){try{if(spotifyCtrl&&spotifyCtrl.pause)spotifyCtrl.pause();}catch(e){}}
+  // Bucle de la canción mientras se juega: si la pista o la vista previa
+  // termina (o se pausa sola) y el jugador no ha perdido, se reinicia.
+  var spotifyWasPlaying=false, spotifyRestarting=false, spotifyLoopTimer=null;
+  var spotifyIntentionalPauseUntil=0, spotifyLastRestartAt=0;
+  function spotifyPlay(){
+    spotifyIntentionalPauseUntil=0;
+    try{if(spotifyCtrl&&spotifyCtrl.play)spotifyCtrl.play();}catch(e){}
+  }
+  function spotifyPause(){
+    // Pausa provocada por nosotros (perder, pausar el juego): no reiniciar.
+    spotifyIntentionalPauseUntil=Date.now()+3000;
+    if(spotifyLoopTimer){clearTimeout(spotifyLoopTimer);spotifyLoopTimer=null;}
+    try{if(spotifyCtrl&&spotifyCtrl.pause)spotifyCtrl.pause();}catch(e){}
+  }
+  function spotifyRestartLoop(){
+    if(state!=='playing'||!spotifyCtrl||spotifyRestarting) return;
+    if(Date.now()-spotifyLastRestartAt<3000) return; // un reinicio por fin de pista
+    spotifyRestarting=true;
+    spotifyLoopTimer=setTimeout(function(){
+      spotifyLoopTimer=null; spotifyRestarting=false;
+      if(state!=='playing'||!spotifyCtrl) return;
+      spotifyLastRestartAt=Date.now();
+      try{if(spotifyCtrl.seek)spotifyCtrl.seek(0);}catch(e){}
+      setTimeout(function(){if(state==='playing')spotifyPlay();},250);
+    },400);
+  }
+  function spotifyOnPlaybackUpdate(e){
+    var d=(e&&e.data)||{};
+    var pos=+d.position||0, dur=+d.duration||0;
+    if(!d.isPaused&&pos>0) spotifyWasPlaying=true;
+    if(state!=='playing'||d.isBuffering) return;
+    if(Date.now()<spotifyIntentionalPauseUntil) return;
+    var nearEnd=dur>0&&pos>1000&&pos>=dur-1200;
+    if(nearEnd){spotifyRestartLoop();return;}
+    if(d.isPaused&&spotifyWasPlaying){
+      // Se pausó sola durante el juego: si fue al final (o la API no da
+      // duración/posición confiable), reinicia; si fue a media canción,
+      // solo reanuda sin perder el punto.
+      if(dur<=0||pos<=500) spotifyRestartLoop();
+      else setTimeout(function(){if(state==='playing')spotifyPlay();},400);
+    }
+  }
   if(songSel){
     songSel.addEventListener('change',function(){
       var uri='spotify:track:'+songSel.value;
+      spotifyWasPlaying=false;
+      spotifyIntentionalPauseUntil=Date.now()+1500;
+      if(spotifyLoopTimer){clearTimeout(spotifyLoopTimer);spotifyLoopTimer=null;}
+      spotifyRestarting=false;
       if(spotifyCtrl&&spotifyCtrl.loadUri){
         try{spotifyCtrl.loadUri(uri);}catch(e){}
         if(state==='playing')setTimeout(spotifyPlay,350);
@@ -1363,6 +1407,12 @@ if ('serviceWorker' in navigator) {
     spotifyBox.innerHTML='<div id="rg-spotify-embed"></div>';
     IFrameAPI.createController(document.getElementById('rg-spotify-embed'),{uri:'spotify:track:'+songSel.value,width:'100%',height:'152'},function(ctrl){
       spotifyCtrl=ctrl;
+      try{
+        if(ctrl.addListener){
+          ctrl.addListener('playback_update',spotifyOnPlaybackUpdate);
+          ctrl.addListener('playback_started',function(){spotifyWasPlaying=true;});
+        }
+      }catch(e){}
       if(state==='playing')spotifyPlay();
     });
   };
