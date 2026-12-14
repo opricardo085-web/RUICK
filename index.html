@@ -846,7 +846,7 @@ img,video,canvas,iframe{max-width:100%}
             <a class="btn btn-download" id="modelDownload" href="#" download="ruick-vista-previa.png">Paso 1 · Descargar mi captura</a>
             <a class="btn btn-wa" id="modelWa" href="https://wa.me/527201885871?text=Hola%20RUICK%2C%20ya%20prob%C3%A9%20mi%20dise%C3%B1o%20en%20el%20modelador%203D%20y%20quiero%20cotizar%20mi%20playera%20personalizada." target="_blank" rel="noopener" style="width:100%;justify-content:center">Paso 2 · Ir a WhatsApp y adjuntar la captura</a>
             <img class="capture-preview" id="capturePreview" alt="Captura de tu vista previa. Si la descarga no funciona, mantén presionada esta imagen para guardarla.">
-            <p class="model-note">Primero descarga la captura de tu vista previa (paso 1) y después ve a WhatsApp (paso 2) y adjunta la imagen descargada en el chat. Si tu celular no descarga, mantén presionada la imagen de arriba para guardarla.</p>
+            <p class="model-note">Tu captura se genera sola y se ve aquí abajo. Toca el paso 1 para descargarla y después el paso 2 para ir a WhatsApp y adjuntarla en el chat. Si tu celular no descarga, mantén presionada la imagen de la captura para guardarla.</p>
           </div>
           <p class="model-status" id="modelStatus" role="status" aria-live="polite"></p>
         </div>
@@ -1324,44 +1324,50 @@ img,video,canvas,iframe{max-width:100%}
   function quoteMessage(attachNote){
     return 'Hola RUICK, ya probé mi diseño en el modelador 3D. Quiero cotizar mi playera personalizada en color ' + currentColor + ', vista ' + currentView + '.' + (attachNote ? ' ' + attachNote : ' Te adjunto la captura de mi vista previa (se descargó en mi celular).');
   }
+  function shirtPath(ctx){
+    // Trazo de la playera dibujado a mano en canvas 2D (sin Path2D ni SVG
+    // serializado): nada que pueda fallar o contaminar el canvas.
+    ctx.beginPath();
+    ctx.moveTo(132,58); ctx.lineTo(72,78); ctx.lineTo(28,152); ctx.lineTo(92,178);
+    ctx.lineTo(92,342); ctx.quadraticCurveTo(200,358,308,342); ctx.lineTo(308,178);
+    ctx.lineTo(372,152); ctx.lineTo(328,78); ctx.lineTo(268,58);
+    ctx.quadraticCurveTo(200,98,132,58); ctx.closePath();
+  }
   function makePreviewPng(){
     var W = 900, H = 1120;
     var canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext('2d');
+    if(!ctx) throw new Error('canvas no disponible');
     ctx.fillStyle = '#070707'; ctx.fillRect(0,0,W,H);
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
     ctx.font = '900 64px Arial, sans-serif'; ctx.fillText('RUICK', W/2, 84);
     ctx.fillStyle = '#5eb1ff'; ctx.font = '700 30px Arial, sans-serif';
     ctx.fillText('Vista previa de mi playera', W/2, 128);
-    // Playera: mismo trazo SVG del modelador, escalado a canvas
     var scale = 1.85, ox = (W - 400*scale)/2, oy = 150;
     ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
-    var shirtPath = new Path2D('M132 58 L72 78 L28 152 L92 178 L92 342 Q200 358 308 342 L308 178 L372 152 L328 78 L268 58 Q200 98 132 58 Z');
-    ctx.fillStyle = currentHex; ctx.fill(shirtPath);
+    shirtPath(ctx); ctx.fillStyle = currentHex; ctx.fill();
     var shade = ctx.createLinearGradient(0,0,400,0);
     shade.addColorStop(0,'rgba(0,0,0,.38)'); shade.addColorStop(.22,'rgba(255,255,255,.14)');
     shade.addColorStop(.5,'rgba(255,255,255,0)'); shade.addColorStop(.78,'rgba(0,0,0,.18)');
     shade.addColorStop(1,'rgba(0,0,0,.42)');
-    ctx.fillStyle = shade; ctx.fill(shirtPath);
-    var light = ctx.createLinearGradient(0,0,0,400);
-    light.addColorStop(0,'rgba(255,255,255,.16)'); light.addColorStop(.45,'rgba(255,255,255,0)');
-    light.addColorStop(1,'rgba(0,0,0,.28)');
-    ctx.fillStyle = light; ctx.fill(shirtPath);
-    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.stroke(shirtPath);
+    shirtPath(ctx); ctx.fillStyle = shade; ctx.fill();
+    shirtPath(ctx); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(132,58); ctx.quadraticCurveTo(200,98,268,58);
     ctx.quadraticCurveTo(200,82,132,58); ctx.closePath();
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill();
-    // Diseño en su posición/tamaño relativos a la playera
+    // Posición del diseño: porcentajes del área de estampado, con respaldo
+    // fijo si el layout aún no da medidas (nunca NaN).
     var wrap = document.getElementById('shirtWrap');
-    var relX = printArea.offsetLeft / wrap.clientWidth * 400;
-    var relY = printArea.offsetTop / wrap.clientHeight * 400;
-    var relW = printArea.offsetWidth / wrap.clientWidth * 400;
-    var relH = printArea.offsetHeight / wrap.clientHeight * 400;
+    var relX = 124, relY = 120, relW = 152, relH = 179;
+    if(wrap && wrap.clientWidth > 0 && wrap.clientHeight > 0 && printArea.offsetWidth > 0){
+      relX = printArea.offsetLeft / wrap.clientWidth * 400;
+      relY = printArea.offsetTop / wrap.clientHeight * 400;
+      relW = printArea.offsetWidth / wrap.clientWidth * 400;
+      relH = printArea.offsetHeight / wrap.clientHeight * 400;
+    }
     if(!printImg.hidden && printImg.naturalWidth){
       ctx.save();
-      ctx.beginPath();
-      if(ctx.roundRect) ctx.roundRect(relX, relY, relW, relH, 14); else ctx.rect(relX, relY, relW, relH);
-      ctx.clip();
+      ctx.beginPath(); ctx.rect(relX, relY, relW, relH); ctx.clip();
       var s = Number(sizeRange.value) / 100;
       var ratio = Math.min(relW / printImg.naturalWidth, relH / printImg.naturalHeight);
       var dw = printImg.naturalWidth * ratio * s, dh = printImg.naturalHeight * ratio * s;
@@ -1372,7 +1378,7 @@ img,video,canvas,iframe{max-width:100%}
       ctx.setLineDash([8,7]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
       ctx.strokeRect(relX, relY, relW, relH);
       ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '700 17px Arial, sans-serif';
-      ctx.fillText(currentView === 'espalda' ? 'Tu diseño' : 'Tu diseño', relX + relW/2, relY + relH/2 - 4);
+      ctx.fillText('Tu diseño', relX + relW/2, relY + relH/2 - 4);
       ctx.fillText(currentView === 'espalda' ? 'en la espalda' : 'aquí', relX + relW/2, relY + relH/2 + 20);
       ctx.restore();
     }
@@ -1383,34 +1389,40 @@ img,video,canvas,iframe{max-width:100%}
     ctx.fillText('Quiero cotizar esta playera · RUICK Morelia', W/2, 1058);
     return canvas;
   }
-  // Flujo en dos pasos: el enlace de descarga ya trae la captura lista
-  // (blob) ANTES del toque, así el toque del cliente es una descarga
-  // nativa sin navegación compitiendo. Antes, descargar y abrir wa.me
-  // en el mismo gesto hacía que Android cancelara la descarga.
+  // Captura como data URL PNG generada de forma síncrona: el enlace de
+  // descarga y la imagen visible comparten el mismo dato. Sin blob URL
+  // (en la PWA instalada de Android la descarga blob puede fallar en
+  // silencio) y sin errores tragados: si algo falla se ve en pantalla.
   var modelDownload = document.getElementById('modelDownload');
   var capturePreview = document.getElementById('capturePreview');
-  var captureUrl = null, captureTimer = null;
+  var captureReady = false, captureTimer = null;
+  function generateCapture(){
+    try{
+      var dataUrl = makePreviewPng().toDataURL('image/png');
+      if(!dataUrl || dataUrl.indexOf('data:image/png') !== 0) throw new Error('PNG vacío');
+      modelDownload.href = dataUrl;
+      capturePreview.src = dataUrl;
+      capturePreview.classList.add('show');
+      captureReady = true;
+      modelStatus.textContent = 'Tu captura está lista y se ve aquí abajo. Toca el paso 1 para descargarla.';
+      return true;
+    }catch(err){
+      captureReady = false;
+      modelStatus.textContent = 'No se pudo generar la captura (' + (err && err.message ? err.message : 'error') + '). Toca de nuevo el paso 1 o mantén presionada la imagen si se ve.';
+      return false;
+    }
+  }
   function refreshCapture(){
     if(captureTimer) clearTimeout(captureTimer);
-    captureTimer = setTimeout(function(){
-      try{
-        makePreviewPng().toBlob(function(blob){
-          if(!blob) return;
-          var oldUrl = captureUrl;
-          captureUrl = URL.createObjectURL(blob);
-          modelDownload.href = captureUrl;
-          capturePreview.src = captureUrl;
-          capturePreview.classList.add('show');
-          // Revocar el anterior con calma, nunca el que se está usando.
-          if(oldUrl) setTimeout(function(){ URL.revokeObjectURL(oldUrl); }, 60000);
-        }, 'image/png');
-      }catch(err){}
-    }, 250);
+    captureTimer = setTimeout(generateCapture, 200);
   }
-  modelDownload.addEventListener('click', function(){
-    modelStatus.textContent = 'Captura descargada. Ahora toca el paso 2 y adjúntala en el chat de WhatsApp.';
+  modelDownload.addEventListener('click', function(e){
+    if(!captureReady){
+      // Generar en el mismo toque y dejar que la descarga siga su curso.
+      if(!generateCapture()){ e.preventDefault(); return; }
+    }
+    modelStatus.textContent = 'Descargando tu captura. Si no baja, mantén presionada la imagen de la captura para guardarla. Después toca el paso 2.';
   });
-  // Regenerar la captura ante cualquier cambio de la vista previa.
   ['input','change'].forEach(function(ev){
     document.getElementById('modela-tu-playera').addEventListener(ev, refreshCapture, true);
   });
@@ -1418,14 +1430,14 @@ img,video,canvas,iframe{max-width:100%}
   swatches.addEventListener('click', refreshCapture);
   frontBtn.addEventListener('click', refreshCapture);
   backBtn.addEventListener('click', refreshCapture);
-  refreshCapture();
+  generateCapture();
   updateWa();
 })();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    navigator.serviceWorker.register('sw.js').then(function(r){ if(r.update) r.update(); }).catch(function(){});
   });
 }
 </script>
